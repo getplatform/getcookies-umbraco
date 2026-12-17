@@ -1,0 +1,92 @@
+<div ng-controller="GetCookie.DashboardController as vm" class="olc-dashboard">
+    <umb-load-indicator ng-if="vm.loading"></umb-load-indicator>
+
+    <div ng-if="!vm.loading && vm.error" class="alert alert-error">{{ vm.error }}</div>
+
+    <umb-box ng-if="!vm.loading && vm.settings">
+        <umb-box-header title="GetCookies cookie consent"></umb-box-header>
+        <umb-box-content>
+            <p class="olc-mode" ng-switch="vm.settings.mode">
+                <span ng-switch-when="cloud" class="olc-badge olc-badge-cloud">Connected to GetCookies</span>
+                <span ng-switch-when="standalone" class="olc-badge olc-badge-standalone">Free standalone banner</span>
+                <span ng-switch-when="off" class="olc-badge olc-badge-off">No banner printed</span>
+            </p>
+            <p class="olc-subtitle" ng-if="vm.settings.mode === 'standalone'">
+                Without a domain ID the package prints a local GDPR and Google Consent Mode v2 banner with a small
+                "Powered by GetCookies" link. Connect a GetCookies account for cookie scans, consent logs and banner settings.
+            </p>
+
+            <form name="getCookiesForm" ng-submit="vm.save()" novalidate>
+                <div class="olc-field">
+                    <label for="olc-domain-id">Domain ID</label>
+                    <input id="olc-domain-id" type="text" class="umb-property-editor umb-textstring"
+                           ng-model="vm.form.domainId" placeholder="Empty: free standalone banner"
+                           autocomplete="off" spellcheck="false" />
+                    <small>The UUID from your domain in the GetCookies dashboard.</small>
+                    <div class="olc-field-error" ng-if="vm.fieldError">{{ vm.fieldError }}</div>
+                </div>
+
+                <label class="olc-check">
+                    <input type="checkbox" ng-model="vm.form.enableAutoBlocking" />
+                    Hold known trackers back until consent (automatic blocking)
+                </label>
+                <label class="olc-check">
+                    <input type="checkbox" ng-model="vm.form.enableUetConsentMode" />
+                    Pass consent on to Microsoft UET Consent Mode
+                </label>
+
+                <div class="olc-actions">
+                    <button type="submit" class="btn btn-success" ng-disabled="vm.saving">Save</button>
+                    <button type="button" class="btn btn-info" ng-click="vm.connect()" ng-disabled="vm.saving">
+                        {{ vm.settings.mode === 'cloud' ? 'Reconnect GetCookies' : 'Connect to GetCookies' }}
+                    </button>
+                    <a class="btn" ng-href="{{ vm.previewUrl }}" target="_blank" rel="noopener noreferrer">Preview banner</a>
+                    <button type="button" class="btn btn-link" ng-if="vm.settings.source === 'backoffice'"
+                            ng-click="vm.reset()" ng-disabled="vm.saving">Use appsettings.json instead</button>
+                </div>
+            </form>
+
+            <p class="olc-meta" ng-if="vm.settings.source === 'backoffice'">
+                Saved {{ vm.settings.updatedAt | date:'medium' }}<span ng-if="vm.settings.updatedBy"> by {{ vm.settings.updatedBy }}</span>.
+                These values override the <code>GetCookie</code> section of appsettings.json.
+            </p>
+            <p class="olc-meta" ng-if="vm.settings.source === 'appsettings'">
+                Using the <code>GetCookie</code> section of appsettings.json. Saving here overrides it.
+            </p>
+        </umb-box-content>
+    </umb-box>
+
+    <umb-box ng-if="!vm.loading && vm.settings && vm.settings.mode === 'cloud'">
+        <umb-box-header title="Scan"></umb-box-header>
+        <umb-box-content>
+            <div class="olc-stats-grid" ng-if="vm.status && vm.status.reachable">
+                <div class="olc-stat-card">
+                    <div class="olc-stat-value">{{ vm.status.cookiesDetected }}</div>
+                    <div class="olc-stat-label">Cookies detected</div>
+                </div>
+                <div class="olc-stat-card">
+                    <div class="olc-stat-value">{{ vm.status.lastScan ? (vm.status.lastScan | date:'mediumDate') : 'Never' }}</div>
+                    <div class="olc-stat-label">Last scan</div>
+                </div>
+            </div>
+            <p ng-if="vm.status && !vm.status.reachable">The GetCookies API did not return a cookie declaration for this domain ID.</p>
+            <ul class="olc-links">
+                <li><a ng-href="https://app.getcookies.co/domains/{{ vm.settings.domainId }}/scans" target="_blank" rel="noopener">Scan results</a></li>
+                <li><a href="https://app.getcookies.co/consent-logs" target="_blank" rel="noopener">Consent logs</a></li>
+                <li><a ng-href="https://app.getcookies.co/domains/{{ vm.settings.domainId }}/widget" target="_blank" rel="noopener">Banner settings</a></li>
+            </ul>
+        </umb-box-content>
+    </umb-box>
+
+    <umb-box ng-if="!vm.loading && vm.settings">
+        <umb-box-header title="Layout"></umb-box-header>
+        <umb-box-content>
+            <p>Put <code>@await Html.PartialAsync("_GetCookieHead")</code> (or <code>&lt;get-cookie-head /&gt;</code>) first in <code>&lt;head&gt;</code>. It prints:</p>
+            <pre class="olc-code">{{ vm.settings.headScript }}</pre>
+            <p class="olc-meta">
+                <a href="https://getcookies.co/help/umbraco-setup" target="_blank" rel="noopener">Umbraco setup guide</a> ·
+                <a href="mailto:support@getcookies.co">support@getcookies.co</a>
+            </p>
+        </umb-box-content>
+    </umb-box>
+</div>

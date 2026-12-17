@@ -1,0 +1,7 @@
+@using GetCookie.Umbraco
+@inject ICookieDeclarationService CookieDeclarationService
+@{
+    var language = ViewBag.Language as string;
+    var html = await CookieDeclarationService.RenderDeclarationHtmlAsync(language);
+}
+@Html.Raw(html)

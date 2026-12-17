@@ -1,0 +1,6 @@
+@using GetCookie.Umbraco
+@inject IGetCookieService GetCookieService
+@{
+    var script = await GetCookieService.GetHeadScriptAsync();
+}
+@Html.Raw(script)

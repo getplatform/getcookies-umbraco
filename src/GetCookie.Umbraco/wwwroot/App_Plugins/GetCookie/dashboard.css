@@ -1,0 +1,119 @@
+/* GetCookies dashboard, Umbraco 10-13 backoffice */
+
+.olc-dashboard {
+    max-width: 900px;
+}
+
+.olc-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.olc-badge-cloud {
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+.olc-badge-standalone {
+    background: #e3f2fd;
+    color: #0d47a1;
+}
+
+.olc-badge-off {
+    background: #fdecea;
+    color: #8a1c13;
+}
+
+.olc-subtitle,
+.olc-meta {
+    color: #515054;
+    font-size: 13px;
+}
+
+.olc-field {
+    margin: 16px 0;
+}
+
+.olc-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.olc-field input[type="text"] {
+    width: 100%;
+    max-width: 420px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.olc-field small {
+    display: block;
+    color: #515054;
+}
+
+.olc-field-error {
+    color: #d42054;
+    margin-top: 4px;
+}
+
+.olc-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.olc-check input {
+    margin: 0;
+}
+
+.olc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+.olc-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.olc-stat-card {
+    background: #f8f9fa;
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+}
+
+.olc-stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1b264f;
+}
+
+.olc-stat-label {
+    color: #515054;
+    font-size: 12px;
+    text-transform: uppercase;
+    margin-top: 4px;
+}
+
+.olc-links {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.olc-code {
+    background: #f5f5f7;
+    border-radius: 4px;
+    padding: 12px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-size: 12px;
+}
