@@ -1,0 +1,206 @@
+/* GetCookie Cookie Declaration Styles */
+
+.olc-cookie-declaration {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color: #333;
+    line-height: 1.6;
+    max-width: 100%;
+}
+
+.olc-declaration-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.olc-declaration-header h2 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.olc-last-scan,
+.olc-total-cookies {
+    margin: 0.25rem 0;
+    font-size: 0.875rem;
+    color: #666;
+}
+
+.olc-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.olc-category {
+    background: #fafafa;
+    border-radius: 8px;
+    padding: 1.5rem;
+    border: 1px solid #e0e0e0;
+}
+
+.olc-category-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1976d2;
+}
+
+.olc-category-description {
+    margin: 0 0 1rem 0;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.olc-cookie-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    background: white;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.olc-cookie-table thead {
+    background: #f5f5f5;
+}
+
+.olc-cookie-table th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.olc-cookie-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #eee;
+    vertical-align: top;
+}
+
+.olc-cookie-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.olc-cookie-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.olc-cookie-name {
+    font-family: 'SF Mono', Monaco, Consolas, monospace;
+    font-size: 0.8rem;
+    color: #d63384;
+    word-break: break-all;
+}
+
+.olc-cookie-domain {
+    color: #666;
+    font-size: 0.8rem;
+}
+
+.olc-cookie-expiry {
+    white-space: nowrap;
+    color: #666;
+}
+
+.olc-cookie-description {
+    color: #555;
+    max-width: 300px;
+}
+
+.olc-no-cookies,
+.olc-no-category-cookies {
+    color: #666;
+    font-style: italic;
+    text-align: center;
+    padding: 2rem;
+}
+
+.olc-declaration-empty {
+    text-align: center;
+    padding: 3rem;
+    background: #f5f5f5;
+    border-radius: 8px;
+    color: #666;
+}
+
+.olc-declaration-footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e0e0e0;
+    text-align: center;
+}
+
+.olc-powered-by {
+    font-size: 0.75rem;
+    color: #999;
+}
+
+.olc-powered-by a {
+    color: #1976d2;
+    text-decoration: none;
+}
+
+.olc-powered-by a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .olc-cookie-table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .olc-cookie-table th,
+    .olc-cookie-table td {
+        padding: 0.5rem;
+    }
+
+    .olc-category {
+        padding: 1rem;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .olc-cookie-declaration {
+        color: #e0e0e0;
+    }
+
+    .olc-declaration-header h2 {
+        color: #fff;
+    }
+
+    .olc-category {
+        background: #2a2a2a;
+        border-color: #404040;
+    }
+
+    .olc-cookie-table {
+        background: #1a1a1a;
+    }
+
+    .olc-cookie-table thead {
+        background: #333;
+    }
+
+    .olc-cookie-table th {
+        color: #e0e0e0;
+        border-color: #404040;
+    }
+
+    .olc-cookie-table td {
+        border-color: #333;
+    }
+
+    .olc-cookie-table tbody tr:hover {
+        background: #333;
+    }
+
+    .olc-declaration-empty {
+        background: #2a2a2a;
+    }
+}

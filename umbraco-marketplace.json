@@ -1,0 +1,21 @@
+{
+  "$schema": "https://marketplace.umbraco.com/umbraco-marketplace-schema.json",
+  "Title": "GetCookies Cookie Consent",
+  "Description": "GDPR/CCPA-compliant cookie consent management for Umbraco CMS with Google Consent Mode v2, Microsoft UET Consent Mode, and automatic tracker blocking.",
+  "Category": "Campaign & Marketing",
+  "LicenseTypes": ["Free"],
+  "PackageType": "Package",
+  "IssueTrackerUrl": "https://github.com/getplatform/getcookies-umbraco/issues",
+  "DocumentationUrl": "https://getcookies.co/docs",
+  "AuthorDetails": {
+    "Name": "Getia AS",
+    "Url": "https://getcookies.co"
+  },
+  "Tags": [
+    "cookie-consent",
+    "gdpr",
+    "ccpa",
+    "google-consent-mode",
+    "privacy"
+  ]
+}

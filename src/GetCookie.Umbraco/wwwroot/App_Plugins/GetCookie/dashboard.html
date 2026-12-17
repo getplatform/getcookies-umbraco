@@ -1,0 +1,344 @@
+<div ng-controller="GetCookie.DashboardController as vm" class="olc-dashboard">
+    <umb-load-indicator ng-if="vm.loading"></umb-load-indicator>
+
+    <div ng-if="!vm.loading && vm.error" class="alert alert-error">{{ vm.error }}</div>
+
+    <umb-box ng-if="!vm.loading && vm.settings">
+        <umb-box-header title="GetCookies cookie consent"></umb-box-header>
+        <umb-box-content>
+            <div class="olc-header-row">
+                <p class="olc-mode" ng-switch="vm.settings.mode" style="margin:0;">
+                    <span ng-switch-when="cloud" class="olc-badge olc-badge-cloud">Connected to GetCookies</span>
+                    <span ng-switch-when="standalone" class="olc-badge olc-badge-standalone">Free standalone banner</span>
+                    <span ng-switch-when="off" class="olc-badge olc-badge-off">No banner printed</span>
+                </p>
+                <span ng-if="vm.pluginStatus && vm.pluginStatus.paid_mode" class="olc-badge olc-badge-paid">
+                    Paid Mode Active ({{ vm.pluginStatus.plan_tier || 'paid' }})
+                </span>
+                <span ng-if="!vm.pluginStatus || !vm.pluginStatus.paid_mode" class="olc-badge olc-badge-free">
+                    Free / Preview Mode
+                </span>
+            </div>
+
+            <div class="olc-selling-banner">
+                <div>
+                    <p class="olc-selling-title">Always-Updated Legal Cookie List on Your Cookie Page</p>
+                    <p class="olc-selling-copy">
+                        Publish an always-updated list of active cookies detected on your Umbraco site so your Cookie Policy stays legally compliant (GDPR &amp; ePrivacy) automatically after every scan.
+                    </p>
+                    <div class="olc-snippet-row">
+                        <span class="olc-snippet-pill">&lt;get-cookie-declaration /&gt;</span>
+                        <button type="button" class="btn olc-btn olc-btn-ghost" ng-click="vm.copySnippet('<get-cookie-declaration />')">
+                            {{ vm.copiedSnippet === '<get-cookie-declaration />' ? 'Copied!' : 'Copy TagHelper' }}
+                        </button>
+                        <button type="button" class="btn olc-btn olc-btn-ghost" ng-click="vm.copySnippet('@await Html.PartialAsync(\"_GetCookieDeclaration\")')">
+                            {{ vm.copiedSnippet === '@await Html.PartialAsync("_GetCookieDeclaration")' ? 'Copied!' : 'Copy Razor Partial' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <p class="olc-subtitle" ng-if="vm.settings.mode === 'standalone'">
+                Without a domain ID the package prints a local GDPR and Google Consent Mode v2 banner with a small
+                "Powered by GetCookies" link. Connect a GetCookies account for cookie scans, consent logs, 1-Click Design Match and an always-updated Cookie Page.
+            </p>
+
+            <form name="getCookiesForm" ng-submit="vm.save()" novalidate>
+                <div class="olc-field">
+                    <label for="olc-domain-id">Domain ID</label>
+                    <input id="olc-domain-id" type="text" class="umb-property-editor umb-textstring"
+                           ng-model="vm.form.domainId" placeholder="Empty: free standalone banner"
+                           autocomplete="off" spellcheck="false" />
+                    <small>The UUID from your domain in the GetCookies dashboard.</small>
+                    <div class="olc-field-error" ng-if="vm.fieldError">{{ vm.fieldError }}</div>
+                </div>
+
+                <div class="olc-field">
+                    <label for="olc-plugin-token">Plugin API Token (<code>gcpat_...</code> or <code>olc_...</code>)</label>
+                    <input id="olc-plugin-token" type="password" class="umb-property-editor umb-textstring"
+                           ng-model="vm.form.pluginToken"
+                           placeholder="{{ vm.settings.hasPluginToken ? 'Saved (' + vm.settings.pluginTokenPreview + ') — enter to replace' : 'Captured automatically by 1-Click Connect or paste gcpat_...' }}"
+                           autocomplete="off" spellcheck="false" />
+                    <small>
+                        <span ng-if="vm.settings.hasPluginToken">
+                            Active token: <code>{{ vm.settings.pluginTokenPreview }}</code> (source: {{ vm.settings.pluginTokenSource }}).
+                            <button type="button" class="btn btn-link" ng-if="vm.settings.pluginTokenSource === 'backoffice'"
+                                    ng-click="vm.clearToken()" ng-disabled="vm.saving">Clear saved token</button>
+                        </span>
+                        <span ng-if="!vm.settings.hasPluginToken">
+                            Required for Paid Mode controls (1-Click Design Match, Banner Styling, Cookie Visibility). Or set <code>GetCookie:PluginToken</code> / <code>GetCookie:ApiKey</code> in <code>appsettings.json</code>.
+                        </span>
+                    </small>
+                    <div class="olc-field-error" ng-if="vm.fieldErrorPluginToken">{{ vm.fieldErrorPluginToken }}</div>
+                </div>
+
+                <label class="olc-check">
+                    <input type="checkbox" ng-model="vm.form.enableAutoBlocking" />
+                    Hold known trackers back until consent (automatic blocking)
+                </label>
+                <label class="olc-check">
+                    <input type="checkbox" ng-model="vm.form.enableUetConsentMode" />
+                    Pass consent on to Microsoft UET Consent Mode
+                </label>
+
+                <div class="olc-actions">
+                    <button type="submit" class="btn btn-success olc-btn" ng-disabled="vm.saving">Save</button>
+                    <button type="button" class="btn btn-info olc-btn" ng-click="vm.connect()" ng-disabled="vm.saving">
+                        {{ vm.settings.mode === 'cloud' ? 'Reconnect GetCookies (1-Click)' : 'Connect to GetCookies (1-Click)' }}
+                    </button>
+                    <a class="btn olc-btn olc-btn-ghost" ng-href="{{ vm.previewUrl }}" target="_blank" rel="noopener noreferrer">Preview banner</a>
+                    <button type="button" class="btn btn-link olc-btn" ng-if="vm.settings.source === 'backoffice'"
+                            ng-click="vm.reset()" ng-disabled="vm.saving">Use appsettings.json instead</button>
+                </div>
+            </form>
+
+            <p class="olc-meta" ng-if="vm.settings.source === 'backoffice'">
+                Saved {{ vm.settings.updatedAt | date:'medium' }}<span ng-if="vm.settings.updatedBy"> by {{ vm.settings.updatedBy }}</span>.
+                These values override the <code>GetCookie</code> section of appsettings.json.
+            </p>
+            <p class="olc-meta" ng-if="vm.settings.source === 'appsettings'">
+                Using the <code>GetCookie</code> section of appsettings.json. Saving here overrides it.
+            </p>
+        </umb-box-content>
+    </umb-box>
+
+    <!-- Paid Mode Studio (active when connected and paid_mode === true) -->
+    <umb-box ng-if="!vm.loading && vm.settings && vm.settings.mode === 'cloud' && vm.pluginStatus && vm.pluginStatus.paid_mode">
+        <umb-box-header title="Paid Mode Studio — Banner &amp; Cookie Page Controls"></umb-box-header>
+        <umb-box-content>
+            <div class="olc-header-row">
+                <span class="olc-badge olc-badge-paid">Paid Mode Active · {{ vm.pluginStatus.plan_tier }}</span>
+                <a class="btn olc-btn olc-btn-ghost" ng-href="{{ vm.pluginStatus.urls.widget_editor || ('https://getcookies.co/domains/' + vm.settings.domainId + '/widget') }}" target="_blank" rel="noopener">
+                    Open full visual editor ↗
+                </a>
+            </div>
+
+            <div class="olc-studio-panel" style="margin-bottom:14px;">
+                <h4>1-Click "Match My Site's Design"</h4>
+                <p class="olc-meta" style="margin-top:0;">Automatically extracts your Umbraco site's colors, typography, and corner radius and applies them to your live consent banner.</p>
+                <div class="olc-actions" style="margin-bottom:0;">
+                    <select class="umb-property-editor" ng-model="vm.paletteSource" style="max-width:180px;min-height:40px;border-radius:8px;">
+                        <option value="page">Match from page palette</option>
+                        <option value="logo">Match from site logo</option>
+                    </select>
+                    <button type="button" class="btn olc-btn olc-btn-primary" ng-click="vm.matchSiteStyle()" ng-disabled="vm.studioBusy || !vm.settings.hasPluginToken">
+                        {{ vm.matchingStyle ? 'Matching site design...' : 'Match My Site\'s Design' }}
+                    </button>
+                </div>
+                <p class="olc-field-error" ng-if="!vm.settings.hasPluginToken">Save a Plugin API Token (or click Reconnect GetCookies) to edit Paid Mode controls.</p>
+            </div>
+
+            <div class="olc-studio-panel" style="margin-bottom:14px;">
+                <h4>Banner Appearance Customizer</h4>
+                <div class="olc-banner-preview" ng-style="{'background-color': vm.appearance.background_color, 'color': vm.appearance.text_color, 'border-radius': (vm.appearance.border_radius || 8) + 'px'}">
+                    <div>
+                        <strong style="display:block;margin-bottom:2px;">We value your privacy</strong>
+                        <span style="font-size:12px;opacity:0.88;">Customize colors, layout ({{ vm.appearance.layout }}), and position ({{ vm.appearance.position }}).</span>
+                    </div>
+                    <span class="olc-btn" style="min-height:36px;pointer-events:none;" ng-style="{'background-color': vm.appearance.button_color, 'color': vm.appearance.button_text_color, 'border-radius': Math.max(4, (vm.appearance.border_radius || 8) - 2) + 'px'}">
+                        Accept all
+                    </span>
+                </div>
+
+                <div class="olc-studio-grid">
+                    <div class="olc-field" style="margin:0;">
+                        <label for="olc-layout">Layout</label>
+                        <select id="olc-layout" ng-model="vm.appearance.layout">
+                            <option value="box">Box</option>
+                            <option value="banner">Banner</option>
+                            <option value="bar">Bar</option>
+                        </select>
+                    </div>
+                    <div class="olc-field" style="margin:0;">
+                        <label for="olc-position">Position</label>
+                        <select id="olc-position" ng-model="vm.appearance.position">
+                            <option value="bottom-left">Bottom left</option>
+                            <option value="bottom-right">Bottom right</option>
+                            <option value="bottom-center">Bottom center</option>
+                            <option value="top">Top</option>
+                            <option value="center">Center</option>
+                        </select>
+                    </div>
+                    <div class="olc-field" style="margin:0;">
+                        <label for="olc-radius">Border radius ({{ vm.appearance.border_radius }}px)</label>
+                        <input id="olc-radius" type="number" min="0" max="50" ng-model="vm.appearance.border_radius" />
+                    </div>
+                </div>
+
+                <div class="olc-studio-grid">
+                    <div class="olc-color-row">
+                        <label>Primary color</label>
+                        <input type="color" ng-model="vm.appearance.primary_color" />
+                        <input type="text" ng-model="vm.appearance.primary_color" />
+                    </div>
+                    <div class="olc-color-row">
+                        <label>Background</label>
+                        <input type="color" ng-model="vm.appearance.background_color" />
+                        <input type="text" ng-model="vm.appearance.background_color" />
+                    </div>
+                    <div class="olc-color-row">
+                        <label>Text color</label>
+                        <input type="color" ng-model="vm.appearance.text_color" />
+                        <input type="text" ng-model="vm.appearance.text_color" />
+                    </div>
+                    <div class="olc-color-row">
+                        <label>Button color</label>
+                        <input type="color" ng-model="vm.appearance.button_color" />
+                        <input type="text" ng-model="vm.appearance.button_color" />
+                    </div>
+                    <div class="olc-color-row">
+                        <label>Button text</label>
+                        <input type="color" ng-model="vm.appearance.button_text_color" />
+                        <input type="text" ng-model="vm.appearance.button_text_color" />
+                    </div>
+                </div>
+
+                <div class="olc-actions" style="margin-bottom:0;">
+                    <button type="button" class="btn btn-success olc-btn" ng-click="vm.saveAppearance()" ng-disabled="vm.studioBusy || !vm.settings.hasPluginToken">
+                        Save banner styling
+                    </button>
+                </div>
+            </div>
+
+            <div class="olc-studio-panel">
+                <div class="olc-header-row" style="margin-bottom:8px;">
+                    <h4 style="margin:0;">Dynamic Cookie Declaration &amp; Per-Cookie Visibility</h4>
+                    <a class="btn olc-btn olc-btn-ghost" ng-href="{{ vm.pluginStatus.urls.declaration_editor || ('https://getcookies.co/domains/' + vm.settings.domainId + '/cookie-declaration') }}" target="_blank" rel="noopener">
+                        Declaration editor ↗
+                    </a>
+                </div>
+                <p class="olc-meta" style="margin-top:0;">
+                    Select which detected cookies appear inside <code>@await Html.PartialAsync("_GetCookieDeclaration")</code> and <code>&lt;get-cookie-declaration /&gt;</code>. Saving immediately refreshes Umbraco's server cache.
+                </p>
+
+                <div class="olc-cookie-toolbar">
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <select ng-model="vm.declarationLayout" style="min-height:40px;border-radius:8px;">
+                            <option value="accordion">Layout: Accordion</option>
+                            <option value="table">Layout: Table</option>
+                            <option value="cards">Layout: Cards</option>
+                            <option value="flat">Layout: Flat</option>
+                        </select>
+                        <input type="text" ng-model="vm.cookieFilter" placeholder="Filter cookies by name or domain..." style="min-height:40px;border-radius:8px;min-width:220px;" />
+                    </div>
+                    <span class="olc-cookie-counter">
+                        Showing {{ vm.visibleCookiesCount() }} of {{ vm.cookies.length }} detected cookies
+                    </span>
+                </div>
+
+                <div class="olc-cookie-list" ng-if="vm.cookies.length > 0">
+                    <label class="olc-cookie-row" ng-repeat="cookie in vm.filteredCookies() track by (cookie.visibility_key || cookie.name)">
+                        <input type="checkbox" ng-model="cookie.visible" />
+                        <div>
+                            <span class="olc-cookie-name">{{ cookie.name }}</span>
+                            <span class="olc-cookie-meta"> · {{ cookie.domain || 'first-party' }} · {{ cookie.category_label || cookie.category || 'uncategorized' }}</span>
+                        </div>
+                        <span class="olc-cookie-meta">{{ cookie.duration || 'Session' }}</span>
+                    </label>
+                </div>
+                <p class="olc-meta" ng-if="vm.cookies.length === 0">
+                    No detected cookies returned yet. Run a scan or add a Plugin API Token with domain access.
+                </p>
+
+                <div class="olc-actions" style="margin-bottom:0;">
+                    <button type="button" class="btn btn-success olc-btn" ng-click="vm.saveDeclaration()" ng-disabled="vm.studioBusy || !vm.settings.hasPluginToken">
+                        Save Cookie Page settings
+                    </button>
+                </div>
+            </div>
+        </umb-box-content>
+    </umb-box>
+
+    <!-- Free / Unconnected Paid Mode Preview -->
+    <umb-box ng-if="!vm.loading && vm.settings && (!vm.pluginStatus || !vm.pluginStatus.paid_mode)">
+        <umb-box-header title="Paid Mode Preview — Always-Updated Cookie Page &amp; 1-Click Design Match"></umb-box-header>
+        <umb-box-content>
+            <div class="olc-locked-overlay">
+                <div class="olc-header-row">
+                    <div>
+                        <span class="olc-badge olc-badge-free">Paid Mode Feature (Starter+)</span>
+                        <p class="olc-meta" style="margin:6px 0 0 0;">
+                            Upgrade to unlock <strong>Always-Updated Cookie Page (<code>_GetCookieDeclaration</code>)</strong>, <strong>Per-Cookie Visibility Selection</strong>, <strong>1-Click Match My Site's Design</strong>, and <strong>Custom Banner Styling</strong>.
+                        </p>
+                    </div>
+                    <a class="btn olc-btn olc-btn-cta"
+                       ng-href="{{ (vm.pluginStatus && vm.pluginStatus.urls && vm.pluginStatus.urls.upgrade) || (vm.settings.domainId ? 'https://getcookies.co/billing?domain=' + vm.settings.domainId + '&utm_source=cms_plugin' : 'https://getcookies.co/pricing?utm_source=umbraco_plugin') }}"
+                       target="_blank" rel="noopener">
+                        Activate Paid Mode on GetCookies.co →
+                    </a>
+                </div>
+
+                <div class="olc-locked-grid">
+                    <div class="olc-studio-panel">
+                        <h4>1-Click Match Site Design</h4>
+                        <p class="olc-meta">Extract your site's palette, font &amp; radius in 1 click.</p>
+                        <button type="button" class="btn olc-btn olc-btn-primary" disabled>Match My Site's Design (Locked)</button>
+                    </div>
+                    <div class="olc-studio-panel">
+                        <h4>Custom Banner Styling</h4>
+                        <p class="olc-meta">Full color, layout (box/banner/bar) &amp; radius controls.</p>
+                        <div style="display:flex;gap:6px;">
+                            <span style="width:24px;height:24px;border-radius:6px;background:#1976d2;display:inline-block;"></span>
+                            <span style="width:24px;height:24px;border-radius:6px;background:#ffffff;border:1px solid #d1d5db;display:inline-block;"></span>
+                            <span style="width:24px;height:24px;border-radius:6px;background:#111827;display:inline-block;"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="olc-studio-panel">
+                    <div class="olc-header-row" style="margin-bottom:6px;">
+                        <h4 style="margin:0;">Always-Updated Cookie Page &amp; Per-Cookie Visibility</h4>
+                        <span class="olc-cookie-counter">
+                            {{ vm.previewCookies().length }} detected cookies preview
+                        </span>
+                    </div>
+                    <div class="olc-cookie-list">
+                        <div class="olc-cookie-row" ng-repeat="cookie in vm.previewCookies() track by $index" style="cursor:not-allowed;">
+                            <input type="checkbox" ng-checked="cookie.visible" disabled />
+                            <div>
+                                <span class="olc-cookie-name">{{ cookie.name }}</span>
+                                <span class="olc-cookie-meta"> · {{ cookie.domain || 'first-party' }} · {{ cookie.category_label || cookie.category || 'Necessary' }}</span>
+                            </div>
+                            <span class="olc-cookie-meta">{{ cookie.duration || 'Session' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </umb-box-content>
+    </umb-box>
+
+    <umb-box ng-if="!vm.loading && vm.settings && vm.settings.mode === 'cloud'">
+        <umb-box-header title="Scan"></umb-box-header>
+        <umb-box-content>
+            <div class="olc-stats-grid" ng-if="vm.status && vm.status.reachable">
+                <div class="olc-stat-card">
+                    <div class="olc-stat-value">{{ vm.status.cookiesDetected }}</div>
+                    <div class="olc-stat-label">Cookies detected</div>
+                </div>
+                <div class="olc-stat-card">
+                    <div class="olc-stat-value">{{ vm.status.lastScan ? (vm.status.lastScan | date:'mediumDate') : 'Never' }}</div>
+                    <div class="olc-stat-label">Last scan</div>
+                </div>
+            </div>
+            <p ng-if="vm.status && !vm.status.reachable">The GetCookies API did not return a cookie declaration for this domain ID.</p>
+            <ul class="olc-links">
+                <li><a ng-href="https://app.getcookies.co/domains/{{ vm.settings.domainId }}/scans" target="_blank" rel="noopener">Scan results</a></li>
+                <li><a href="https://app.getcookies.co/consent-logs" target="_blank" rel="noopener">Consent logs</a></li>
+                <li><a ng-href="https://app.getcookies.co/domains/{{ vm.settings.domainId }}/widget" target="_blank" rel="noopener">Banner settings</a></li>
+            </ul>
+        </umb-box-content>
+    </umb-box>
+
+    <umb-box ng-if="!vm.loading && vm.settings">
+        <umb-box-header title="Layout"></umb-box-header>
+        <umb-box-content>
+            <p>Put <code>@await Html.PartialAsync("_GetCookieHead")</code> (or <code>&lt;get-cookie-head /&gt;</code>) first in <code>&lt;head&gt;</code>. It prints:</p>
+            <pre class="olc-code">{{ vm.settings.headScript }}</pre>
+            <p>On your Cookie Policy page, add <code>&lt;get-cookie-declaration /&gt;</code> (or <code>@await Html.PartialAsync("_GetCookieDeclaration")</code>) for your always-updated Cookie Page.</p>
+            <p class="olc-meta">
+                <a href="https://getcookies.co/help/umbraco-setup" target="_blank" rel="noopener">Umbraco setup guide</a> ·
+                <a href="mailto:support@getcookies.co">support@getcookies.co</a>
+            </p>
+        </umb-box-content>
+    </umb-box>
+</div>

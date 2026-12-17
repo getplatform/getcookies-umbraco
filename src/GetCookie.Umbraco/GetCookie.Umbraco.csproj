@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!--
+    One package for Umbraco 10-16. NuGet picks the asset by the site's target framework:
+      net6.0 -> Umbraco 10, 11, 12 (.NET 6 and 7 sites)
+      net8.0 -> Umbraco 13 and 14 (both run on .NET 8, so this asset only uses APIs both have)
+      net9.0 -> Umbraco 15 and 16
+    The backoffice UI ships both ways: package.manifest (AngularJS, 10-13) and
+    umbraco-package.json (web component, 14-16). Each backoffice reads only its own file.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net6.0;net8.0;net9.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- NuGet package properties -->
+    <PackageId>GetCookies.Umbraco</PackageId>
+    <Version>1.4.0</Version>
+    <Authors>Getia AS</Authors>
+    <Company>Getia AS</Company>
+    <Product>GetCookies for Umbraco</Product>
+    <Description>GDPR/CCPA-compliant cookie consent management for Umbraco CMS (10-16) with Google Consent Mode v2, Microsoft UET Consent Mode, automatic tracker blocking, Paid Mode 1-Click Design Match, live cookie declaration controls, and backoffice settings.</Description>
+    <PackageTags>umbraco;umbraco-marketplace;cookie-consent;cookie;consent;gdpr;ccpa;privacy;iab-tcf;gcm</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://getcookies.co</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/getplatform/getcookies-umbraco</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net6.0'">
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="[10.8.9, 13.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="[13.7.1, 15.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
+    <PackageReference Include="Umbraco.Cms.Web.Website" Version="[15.0.0, 17.0.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GetCookie.Umbraco.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\icon.png" Pack="true" PackagePath="\" Condition="Exists('..\..\icon.png')" />
+  </ItemGroup>
+
+</Project>

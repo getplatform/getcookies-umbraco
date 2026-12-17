@@ -1,0 +1,54 @@
+{
+  "id": "GetCookies.Umbraco",
+  "name": "GetCookies Cookie Consent",
+  "version": "1.4.0",
+  "allowTelemetry": false,
+  "extensions": [
+    {
+      "type": "section",
+      "alias": "GetCookies.Section",
+      "name": "GetCookies Section",
+      "weight": 10,
+      "meta": {
+        "label": "GetCookies",
+        "pathname": "getcookies"
+      }
+    },
+    {
+      "type": "dashboard",
+      "alias": "GetCookies.Dashboard.Settings",
+      "name": "GetCookies Dashboard (Settings)",
+      "element": "/App_Plugins/GetCookie/getcookie-dashboard.element.js",
+      "elementName": "getcookies-dashboard",
+      "weight": 10,
+      "meta": {
+        "label": "GetCookies",
+        "pathname": "getcookies"
+      },
+      "conditions": [
+        {
+          "alias": "Umb.Condition.SectionAlias",
+          "match": "Umb.Section.Settings"
+        }
+      ]
+    },
+    {
+      "type": "dashboard",
+      "alias": "GetCookies.Dashboard.Section",
+      "name": "GetCookies Dashboard (GetCookies section)",
+      "element": "/App_Plugins/GetCookie/getcookie-dashboard.element.js",
+      "elementName": "getcookies-dashboard",
+      "weight": 10,
+      "meta": {
+        "label": "GetCookies",
+        "pathname": "getcookies"
+      },
+      "conditions": [
+        {
+          "alias": "Umb.Condition.SectionAlias",
+          "match": "GetCookies.Section"
+        }
+      ]
+    }
+  ]
+}
